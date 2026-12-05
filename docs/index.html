@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Study Buddy</title>
+<style>
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecff;line-height:1.6}
+  main{max-width:820px;margin:auto;padding:48px 20px}
+  h1{font-size:2.6rem;margin:0}
+  .sub{color:#a8b0d6;font-size:1.15rem}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0}
+  a.btn{background:#6366f1;color:#fff;text-decoration:none;padding:14px 20px;border-radius:12px;font-weight:600}
+  a.btn.alt{background:#1e2545}
+  section{background:#121935;border-radius:16px;padding:20px 24px;margin:18px 0}
+  code{background:#0b1020;padding:2px 6px;border-radius:6px}
+  pre{background:#0b1020;padding:12px;border-radius:10px;overflow:auto}
+  a{color:#a5b4fc}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎓 AI Study Buddy</h1>
+  <p class="sub">An animated companion that lives on your desktop, runs your focus timer, notices when you wander off, and talks with you.</p>
+
+  <div class="btns">
+    <a class="btn" id="win" href="https://github.com/Dabuynyx/ai-study-buddy/releases/latest">⬇️ Windows</a>
+    <a class="btn" id="macarm" href="https://github.com/Dabuynyx/ai-study-buddy/releases/latest">⬇️ Mac (Apple chip)</a>
+    <a class="btn alt" id="macintel" href="https://github.com/Dabuynyx/ai-study-buddy/releases/latest">⬇️ Mac (Intel)</a>
+    <a class="btn alt" href="https://github.com/Dabuynyx/ai-study-buddy">GitHub</a>
+  </div>
+
+  <section>
+    <h2>🪟 Windows</h2>
+    <ol>
+      <li>Download and double-click the <b>.exe</b>.</li>
+      <li>If you see “Windows protected your PC”, click <b>More info → Run anyway</b>.</li>
+      <li>Done! It opens automatically and adds a Desktop shortcut.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>🍎 Mac</h2>
+    <ol>
+      <li>Download and open the <b>.dmg</b>, then drag the app into <b>Applications</b>.</li>
+      <li>Open <b>Terminal</b> (⌘ Space → “Terminal”) and run this once:
+        <pre>xattr -cr "/Applications/AI Study Buddy.app"</pre></li>
+      <li>Open AI Study Buddy and click <b>Allow</b> for Camera and Microphone.</li>
+    </ol>
+    <p>Not sure which Mac? Apple menu → About This Mac. “Apple M…” = Apple chip.</p>
+  </section>
+
+  <section>
+    <h2>✨ Tips</h2>
+    <ul>
+      <li>Click the timer to start focusing. ⚙️ opens settings and characters.</li>
+      <li>🎤 to talk. For faster replies, add a free Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a> in Settings → AI.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  // Point buttons straight at the right file from the latest release.
+  fetch('https://api.github.com/repos/Dabuynyx/ai-study-buddy/releases/latest').then(r => r.json()).then(rel => {
+    const find = (re) => (rel.assets || []).find(a => re.test(a.name))?.browser_download_url;
+    const set = (id, url) => { if (url) document.getElementById(id).href = url; };
+    set('win', find(/\.exe$/i));
+    set('macarm', find(/arm64\.dmg$/i));
+    set('macintel', find(/x64\.dmg$/i));
+  }).catch(() => {});
+</script>
+</body>
+</html>

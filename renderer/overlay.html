@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Study Buddy</title>
+  <link rel="stylesheet" href="./overlay.css" />
+</head>
+<body>
+  <div id="app" class="overlay-root">
+    <!-- Dynamic speech bubble -->
+    <div id="speech-bubble" class="speech-bubble hidden level-0" role="status" aria-live="polite">
+      <div id="speech-badge" class="speech-badge hidden">L1</div>
+      <div id="speech-text" class="speech-text"></div>
+      <div class="speech-actions">
+        <div id="intervention-actions" class="intervention-actions hidden">
+          <button id="btn-int-close" class="int-btn danger" type="button">Close Tab</button>
+          <button id="btn-int-cancel" class="int-btn" type="button">Cancel</button>
+          <button id="btn-int-override" class="int-btn" type="button">Pause 15m</button>
+        </div>
+        <button id="btn-im-back" class="btn-im-back hidden" type="button">I'm Back</button>
+      </div>
+    </div>
+
+    <!-- Draggable Animated Character -->
+    <div id="character-stage" class="character-stage" title="Drag anywhere to reposition • Hover for controls">
+      <div id="character-mount"></div>
+      <div id="attention-dot" class="attention-dot state-idle" title="Attention status"></div>
+      <div id="click-through-badge" class="click-through-badge hidden" aria-hidden="true">Click-Through (⌃⌥K)</div>
+    </div>
+
+    <!-- Compact Minimal Floating Toolbar -->
+    <div id="mini-bar" class="mini-bar" role="toolbar" aria-label="Study Buddy quick controls">
+      <button id="btn-timer-toggle" class="pill-btn timer-pill" type="button" title="Start / Pause study timer" aria-label="Start or pause study timer">
+        <span id="mini-phase" class="dot-phase"></span>
+        <span id="mini-time">25:00</span>
+      </button>
+
+      <button id="btn-mic-toggle" class="icon-btn toolbar-collapsible" type="button" title="Voice input (⌃⌥B)" aria-label="Voice input">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2M5.5 14.5h5"/></svg>
+      </button>
+
+      <button id="btn-quick-chat" class="icon-btn toolbar-collapsible" type="button" title="Quick chat with Buddy" aria-label="Quick chat">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5h-5l-3.5 2.5V11H2.5z"/></svg>
+      </button>
+
+      <button id="btn-quick-actions" class="icon-btn toolbar-collapsible" type="button" title="Quick actions (Break, Compact, Snap, Cam, Mute)" aria-label="Quick actions">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="8" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="12" cy="8" r="1"/></svg>
+      </button>
+
+      <button id="btn-click-through" class="icon-btn toolbar-collapsible" type="button" title="Enable Click-Through mode (⌃⌥K to restore)" aria-label="Toggle click-through mode">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l4.5 11 1.7-4.3L13.5 7z"/></svg>
+      </button>
+
+      <button id="btn-open-panel" class="icon-btn primary toolbar-collapsible" type="button" title="Open Control Panel &amp; Settings" aria-label="Open settings">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+      </button>
+
+      <button id="btn-hide-overlay" class="icon-btn toolbar-collapsible" type="button" title="Hide Buddy (⌃⌥H to show)" aria-label="Hide floating buddy">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z"/><line x1="2.5" y1="13.5" x2="13.5" y2="2.5"/></svg>
+      </button>
+
+      <button id="btn-toolbar-collapse" class="icon-btn collapse-btn" type="button" title="Collapse / expand toolbar" aria-label="Collapse or expand toolbar">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4L6 8l4 4"/></svg>
+      </button>
+    </div>
+
+    <!-- Expandable Secondary Quick Actions -->
+    <div id="quick-actions-menu" class="quick-actions-menu hidden">
+      <button id="btn-qa-break" class="qa-pill" type="button" title="Start a break now">☕ Break</button>
+      <button id="btn-qa-restart" class="qa-pill" type="button" title="Restart current timer">↻ Restart</button>
+      <button id="btn-qa-compact" class="qa-pill" type="button" title="Toggle compact size">◫ Compact</button>
+      <button id="btn-qa-snap" class="qa-pill" type="button" title="Move Buddy to next screen corner">⌖ Snap</button>
+      <button id="btn-cam-toggle" class="icon-btn" type="button" title="Toggle camera monitoring">📷</button>
+      <button id="btn-mute-toggle" class="icon-btn" type="button" title="Mute / Unmute Buddy">🔊</button>
+    </div>
+
+    <!-- Transient inline quick chat input -->
+    <form id="quick-chat-form" class="quick-chat-form hidden">
+      <input id="quick-chat-input" type="text" placeholder="Message Study Buddy... (Esc to close)" autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script type="module" src="./overlay.js"></script>
+</body>
+</html>

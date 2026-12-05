@@ -1,0 +1,22 @@
+# Phase 2 Upgrade Notes: Intelligent Conversation, Memory, Feedback Learning & Action Engine
+
+## 1. What Was Implemented
+- **Intelligent Contextual Conversation & Anaphora Resolution**: Upgraded [shared/command-interpreter.mjs](shared/command-interpreter.mjs) with informal typo/slang normalization (`normalizeInformalText`), utterance-type discrimination (`classifyUtteranceType`: command, correction, feedback, preference, question, chat), contextual follow-up resolution (`"change that to 40 minutes"`, `"actually make it a break"`, `"do the previous session again"`, learned alias rules), and strict `validateAction()` schema + security gating.
+- **Persistent Local Memory System**: Created [shared/memory-store.mjs](shared/memory-store.mjs) (`MemoryStore`) supporting all 7 categories (`user_preference`, `study_goal`, `learning_habit`, `previous_session`, `communication_preference`, `correction_feedback`, `conversation_context`), duplicate merging via token Jaccard similarity, contradiction resolution (`previousValue` tracking), relevance-scored retrieval (`retrieveRelevant`), API key/secret redaction (`redactSensitiveText`), and atomic local file persistence (`study-buddy-memory.json`, mode `0o600`).
+- **Feedback Learning & Behavior Adaptation**: Created [shared/feedback-learner.mjs](shared/feedback-learner.mjs) (`analyzeFeedbackAndPreferences`, `isTemporaryInstruction`) so complaints (e.g., *"You keep interrupting me"*), voice/session preferences (*"I prefer 50-minute study sessions"*, *"I prefer a female voice"*), study goals (*"I'm currently studying calculus"*), and alias rules (*"When I say restart, I mean..."*) update live behavior immediately while keeping temporary remarks out of long-term storage.
+- **Verified Action Engine Integration & Memory Manager UI**: Connected `MemoryStore` + `analyzeFeedbackAndPreferences` + `validateAction` + `executeStructuredIntent` inside [renderer/overlay.js](renderer/overlay.js) for both voice and typed chat, injected retrieved memories and current subject into [shared/personality.mjs](shared/personality.mjs), added Kokoro `voiceGender` support in [renderer/audio-sfx.js](renderer/audio-sfx.js), and added inline memory view/edit/delete/clear controls plus a local model selector in [renderer/panel.html](renderer/panel.html) and [renderer/panel.js](renderer/panel.js).
+
+## 2. Files Added & Modified
+- **Added**: [shared/memory-store.mjs](shared/memory-store.mjs), [shared/feedback-learner.mjs](shared/feedback-learner.mjs), [test/phase2.test.mjs](test/phase2.test.mjs), [PHASE2_CHANGES.md](PHASE2_CHANGES.md)
+- **Modified**: [main.js](main.js), [preload.js](preload.js), [native/ai-worker.js](native/ai-worker.js), [shared/defaults.mjs](shared/defaults.mjs), [shared/command-interpreter.mjs](shared/command-interpreter.mjs), [shared/personality.mjs](shared/personality.mjs), [renderer/audio-sfx.js](renderer/audio-sfx.js), [renderer/overlay.js](renderer/overlay.js), [renderer/panel.html](renderer/panel.html), [renderer/panel.css](renderer/panel.css), [renderer/panel.js](renderer/panel.js), [package.json](package.json)
+
+## 3. How Persistent Memory Works
+Memories are maintained in RAM by `MemoryStore`, automatically redacted via `redactSensitiveText`, deduplicated/contradiction-checked in real time, and saved atomically (`study-buddy-memory.json.tmp` -> `renameSync`, `0o600`) through Electron IPC (`memory:load` / `memory:save`) inside `<appData>/ai-study-buddy/study-buddy-memory.json`. Relevant entries are retrieved per conversation turn and injected concisely into the local/external system prompt, while Control Panel → Settings lets users inspect, edit, delete, or clear all memories at any time.
+
+## 4. Model Architecture Evaluation
+- Hardware checked: 8 GB unified RAM (`hw.memsize = 8589934592`), macOS arm64, ~85 GiB free disk.
+- **Default local model**: `onnx-community/Qwen2.5-0.5B-Instruct` (`q4`, ~380 MB RAM) remains the default so Whisper + Kokoro + Electron + MediaPipe fit comfortably within 8 GB RAM at ~350 ms first-token latency.
+- **Opt-in local upgrade & external providers**: Added an allowlisted `localModel` setting supporting `onnx-community/Qwen2.5-1.5B-Instruct` (`q4`, downloaded only if explicitly chosen in Settings) alongside Ollama, LM Studio, Gemini, and OpenAI; zero paid keys required.
+
+## 5. Automated Tests
+- Executed `npm test` (`node --test test/*.test.mjs`) and syntax verification (`node --check` on main, preload, worker, shared, test, and renderer modules).

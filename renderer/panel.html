@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Study Buddy</title>
+  <link rel="stylesheet" href="./panel.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-dot" id="brand-dot"></span>
+        <div class="brand-meta">
+          <h1>Study Buddy</h1>
+          <p id="topbar-subtitle">Loading companion...</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="Primary navigation">
+        <button class="tab-btn active" type="button" data-tab="session" role="tab" aria-selected="true">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="studio" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.2" r="2.7"/><path d="M3 14c.6-2.6 2.5-4 5-4s4.4 1.4 5 4"/></svg>
+          <span>Companion Studio</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="chat" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5h-5l-3.5 2.5V11H2.5z"/></svg>
+          <span>Talk to Buddy</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="settings" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5.5" cy="4" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="6.5" cy="12" r="1.4" fill="currentColor"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="top-toggle-clickthrough" class="overlay-mode-btn" type="button" title="Toggle Floating Overlay Click-Through (⌃⌥K)">
+          <span class="mode-indicator">Interactive</span>
+          <span class="mode-shortcut">⌃⌥K</span>
+        </button>
+        <div class="sidebar-hints">
+          <span>Show/Hide: <code>⌃⌥H</code></span>
+          <span>Mic: <code>⌃⌥B</code></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-col">
+      <header class="topbar">
+        <div class="topbar-title" id="topbar-view-title">Dashboard</div>
+        <div class="topbar-actions">
+          <button id="top-toggle-buddy" class="chip-btn" type="button" title="Show/Hide Floating Buddy (⌃⌥H)">Buddy On</button>
+          <button id="top-toggle-cam" class="chip-btn" type="button" title="Toggle camera monitoring">Cam On</button>
+          <button id="top-toggle-mute" class="chip-btn" type="button" title="Mute or unmute Buddy audio">Sound On</button>
+          <button id="top-quit-app" class="chip-btn danger-chip" type="button" title="Quit AI Study Buddy">Quit</button>
+        </div>
+      </header>
+
+      <div class="workspace-scroll">
+        <!-- TAB 1: DASHBOARD -->
+        <main class="tab-panel active" id="tab-session">
+          <div class="grid-two">
+            <section class="card timer-card">
+              <div class="card-header">
+                <h2>Study Session</h2>
+                <div class="mode-pills" id="mode-pills">
+                  <button class="mode-pill" type="button" data-mode="pomodoro">Pomodoro 25/5</button>
+                  <button class="mode-pill" type="button" data-mode="deep">Deep 50/10</button>
+                  <button class="mode-pill" type="button" data-mode="custom">Custom</button>
+                </div>
+              </div>
+
+              <div id="custom-durations" class="custom-durations hidden">
+                <label>Study (min) <input id="inp-study-min" type="number" min="1" max="180" /></label>
+                <label>Break (min) <input id="inp-break-min" type="number" min="1" max="60" /></label>
+              </div>
+
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring" viewBox="0 0 180 180">
+                  <circle class="ring-bg" cx="90" cy="90" r="78" />
+                  <circle id="ring-progress" class="ring-fg" cx="90" cy="90" r="78" />
+                </svg>
+                <div class="timer-center">
+                  <span id="timer-phase-badge" class="phase-badge">READY</span>
+                  <div id="timer-clock" class="timer-clock">25:00</div>
+                  <span id="timer-status-text" class="timer-sub">Stopped</span>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button id="btn-start-resume" class="btn primary" type="button">Start Session</button>
+                <button id="btn-pause" class="btn" type="button" disabled>Pause</button>
+                <button id="btn-start-break" class="btn" type="button">Start Break</button>
+                <button id="btn-reset" class="btn ghost" type="button">Reset</button>
+                <button id="btn-skip" class="btn ghost" type="button">Skip Phase</button>
+              </div>
+              <div style="margin-top:10px; display:flex; justify-content:center;">
+                <button id="dash-pause-when-away" class="btn ghost btn-pause-when-away-toggle" type="button" aria-pressed="false" style="font-size:12px; padding:6px 14px;">If Unpresent, Off the Timer: Off</button>
+              </div>
+            </section>
+
+            <section class="card stats-card">
+              <div class="card-header">
+                <h2>Daily Progress</h2>
+                <label class="inline-goal">
+                  Goal (min)
+                  <input id="inp-daily-goal" type="number" min="10" max="720" />
+                </label>
+              </div>
+
+              <div class="goal-bar-wrap">
+                <div class="goal-bar-meta">
+                  <span id="goal-progress-label">0 / 120 min</span>
+                  <span id="goal-pct-label">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="goal-progress-fill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi">
+                  <span class="kpi-label">Studied Today</span>
+                  <strong id="kpi-studied">0m</strong>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-label">Sessions Done</span>
+                  <strong id="kpi-sessions">0</strong>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-label">Focus Score</span>
+                  <strong id="kpi-focus">--</strong>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-label">Best Streak</span>
+                  <strong id="kpi-streak">0m</strong>
+                </div>
+              </div>
+
+              <div class="demo-row">
+                <span class="demo-label">Reactions:</span>
+                <button class="mini-tag" type="button" data-demo="praise">Praise</button>
+                <button class="mini-tag" type="button" data-demo="checkin">Check-in</button>
+                <button class="mini-tag warn" type="button" data-demo="shout">Shout L3</button>
+                <button class="mini-tag danger" type="button" data-demo="dramatic">Intervene L4</button>
+                <button class="mini-tag success" type="button" data-demo="celebrate">Celebrate</button>
+              </div>
+            </section>
+
+            <section class="card monitor-card span-two">
+              <div class="card-header">
+                <div>
+                  <h2>Attention &amp; Context Monitor</h2>
+                  <p class="muted">Distinguishes studying, note reading, and brief pauses from distractions.</p>
+                </div>
+                <div class="monitor-actions">
+                  <span id="monitoring-pill" class="att-pill">Monitoring: Active</span>
+                  <button id="btn-pause-monitoring" class="btn ghost" type="button">Pause Monitoring</button>
+                  <button id="btn-acknowledge" class="btn success hidden" type="button">I'm Back</button>
+                  <button id="btn-toggle-preview" class="btn ghost" type="button">Show Camera Preview</button>
+                </div>
+              </div>
+
+              <div class="monitor-body">
+                <div class="monitor-metrics">
+                  <div class="state-row">
+                    <span>Detected State:</span>
+                    <span id="att-state-pill" class="att-pill">Idle</span>
+                    <span id="focus-conf-pill" class="att-pill thinking">Confidence: 80%</span>
+                    <span id="buddy-feeling-pill" class="att-pill focused">Feeling: calm</span>
+                  </div>
+                  <div class="state-row">
+                    <span>Camera Engine:</span>
+                    <span id="cam-status-text" class="muted">Initializing...</span>
+                  </div>
+                  <div class="state-row">
+                    <span>Active Screen:</span>
+                    <span id="screen-status-text" class="muted">Checking...</span>
+                  </div>
+                  <div class="state-row">
+                    <span>Productivity:</span>
+                    <span id="prod-summary-text" class="muted">Productive 0m • Break 0m • Distracting 0m</span>
+                  </div>
+                  <div class="state-row">
+                    <span>3D Head Pose:</span>
+                    <span id="pose-angle-text" class="muted">Yaw 0° • Pitch 0°</span>
+                  </div>
+                  <div class="feelings-row">
+                    <span class="muted">Companion State:</span>
+                    <span id="feel-pride" class="mini-tag">Pride 25%</span>
+                    <span id="feel-excite" class="mini-tag">Hype 30%</span>
+                    <span id="feel-concern" class="mini-tag warn">Care 0%</span>
+                    <span id="feel-frust" class="mini-tag danger">Impatience 0%</span>
+                  </div>
+                  <div class="desk-cal-row">
+                    <span class="muted">Desk Calibration:</span>
+                    <button class="mini-tag" type="button" data-cal="center">Look Center</button>
+                    <button class="mini-tag" type="button" data-cal="left">Left Screen</button>
+                    <button class="mini-tag" type="button" data-cal="right">Right Screen</button>
+                    <button class="mini-tag warn" type="button" data-cal="tv">Set TV Zone</button>
+                    <button class="mini-tag" type="button" data-cal="reset">Reset</button>
+                    <span id="cal-status-text" class="muted"></span>
+                  </div>
+                  <div class="escalation-wrap">
+                    <div class="goal-bar-meta">
+                      <span>Accountability Escalation</span>
+                      <span id="esc-level-text">Level 0 (Calm)</span>
+                    </div>
+                    <div class="esc-steps">
+                      <div class="esc-step" data-lvl="1">L1 Nudge</div>
+                      <div class="esc-step" data-lvl="2">L2 Remind</div>
+                      <div class="esc-step" data-lvl="3">L3 Shout</div>
+                      <div class="esc-step" data-lvl="4">L4 Intervene</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pose-radar" title="Head orientation indicator">
+                  <div class="radar-ring"></div>
+                  <div id="pose-dot" class="pose-dot"></div>
+                  <span class="radar-label">Head Pose</span>
+                </div>
+
+                <div id="preview-box" class="preview-box hidden">
+                  <img id="preview-img" alt="Live camera preview" />
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- TAB 2: COMPANION STUDIO -->
+        <main class="tab-panel" id="tab-studio">
+          <div class="studio-layout">
+            <aside class="card studio-preview-card">
+              <div class="studio-preview-head">
+                <h2 id="studio-char-name">Alex</h2>
+                <p class="muted" id="studio-char-role">Casual Companion</p>
+              </div>
+              <div id="studio-preview-mount" class="studio-preview-stage"></div>
+              <div class="studio-mood-row" id="studio-mood-row">
+                <button type="button" class="mini-tag active" data-mood="idle">Idle</button>
+                <button type="button" class="mini-tag" data-mood="happy">Speaking</button>
+                <button type="button" class="mini-tag" data-mood="listening">Listening</button>
+                <button type="button" class="mini-tag" data-mood="thinking">Thinking</button>
+                <button type="button" class="mini-tag" data-mood="break">Break</button>
+              </div>
+              <div class="studio-preview-meta muted" id="studio-voice-summary">Voice: Heart (Warm &amp; Friendly)</div>
+              <div class="studio-actions-row">
+                <button id="btn-replay-intro" type="button" class="btn ghost">Replay Intro</button>
+                <button id="btn-skip-intro" type="button" class="btn ghost">Stop / Skip</button>
+              </div>
+              <label class="toggle-row">
+                <input id="set-intro-muted" type="checkbox" />
+                <span>Mute character intros</span>
+              </label>
+              <div class="studio-actions-row">
+                <button id="btn-studio-randomize" type="button" class="btn ghost">Randomize</button>
+                <button id="btn-studio-reset" type="button" class="btn ghost">Reset Look</button>
+              </div>
+              <form id="preset-save-form" class="preset-save-form">
+                <input id="inp-preset-name" type="text" placeholder="Preset name..." maxlength="40" />
+                <button type="submit" class="btn primary">Save</button>
+              </form>
+            </aside>
+
+            <section class="card studio-controls-card">
+              <div class="studio-subtabs" role="tablist">
+                <button type="button" class="studio-subtab active" data-subtab="characters">1. Characters</button>
+                <button type="button" class="studio-subtab" data-subtab="customize">2. Customize Look</button>
+                <button type="button" class="studio-subtab" data-subtab="voices">3. Voice &amp; Language</button>
+                <button type="button" class="studio-subtab" data-subtab="personality">4. Personality</button>
+              </div>
+
+              <div class="studio-subpanel active" id="subtab-characters">
+                <h3>Companion Library</h3>
+                <p class="muted">Select a character to equip its look, voice profile, and spoken greeting.</p>
+                <div id="studio-char-grid" class="studio-char-grid"></div>
+                <hr class="divider" style="margin:14px 0;" />
+                <h3>Saved Custom Presets</h3>
+                <div id="studio-presets-list" class="studio-presets-list"></div>
+              </div>
+
+              <div class="studio-subpanel" id="subtab-customize">
+                <h3>Appearance Layers</h3>
+                <p class="muted">Changes apply live to both preview and desktop overlay.</p>
+                <div id="studio-customizer-groups" class="customizer-groups" style="margin-top:10px;"></div>
+              </div>
+
+              <div class="studio-subpanel" id="subtab-voices">
+                <div class="voice-controls-top">
+                  <div class="mode-pills" id="voice-gender-filter">
+                    <button type="button" class="mode-pill active" data-vfilter="all">All Voices</button>
+                    <button type="button" class="mode-pill" data-vfilter="female">Female</button>
+                    <button type="button" class="mode-pill" data-vfilter="male">Male</button>
+                  </div>
+                  <div class="voice-sliders">
+                    <label class="slider-row">
+                      <span>Speed: <strong id="val-studio-speed">1.05x</strong></span>
+                      <input id="set-studio-speed" type="range" min="0.75" max="1.45" step="0.05" />
+                    </label>
+                    <label class="slider-row">
+                      <span>Pitch: <strong id="val-studio-pitch">1.00x</strong></span>
+                      <input id="set-studio-pitch" type="range" min="0.80" max="1.20" step="0.02" />
+                    </label>
+                  </div>
+                </div>
+                <div class="bilingual-voice-bar">
+                  <label class="field-label">
+                    <span>Conversation Language</span>
+                    <select id="set-lang-mode">
+                      <option value="auto">Auto-Detect (Arabic &amp; English)</option>
+                      <option value="ar">Arabic Preferred (العربية)</option>
+                      <option value="en">English Preferred</option>
+                    </select>
+                  </label>
+                  <label class="field-label">
+                    <span>Dr. Nabeel Arabic Dialect</span>
+                    <select id="set-arabic-dialect">
+                      <option value="jordanian">Jordanian Arabic (أردني — Neural)</option>
+                      <option value="saudi">Saudi Arabic (سعودي — Neural)</option>
+                      <option value="palestinian">Palestinian Arabic (فلسطيني — Levantine Neural)</option>
+                      <option value="emirati">Emirati Arabic (إماراتي — Neural)</option>
+                      <option value="egyptian">Egyptian Arabic (مصري — Offline Fallback)</option>
+                      <option value="lebanese">Lebanese Arabic (لبناني — Neural)</option>
+                      <option value="msa">Modern Standard Arabic (فصحى — Neural)</option>
+                    </select>
+                  </label>
+                  <label class="field-label">
+                    <span>Arabic Voice Provider</span>
+                    <select id="set-arabic-engine">
+                      <option value="auto">Arabic Neural + Majed Offline Fallback</option>
+                      <option value="majed">Offline macOS Majed Only</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="studio-voice-grid" class="voice-grid"></div>
+              </div>
+
+              <div class="studio-subpanel" id="subtab-personality">
+                <h3>Communication Personality</h3>
+                <div id="studio-personality-cards" class="personality-grid" style="margin-bottom:14px;"></div>
+                <label class="slider-row">
+                  <span>Custom Personality Instruction (optional)</span>
+                  <textarea id="set-custom-personality" rows="3" maxlength="240" placeholder="e.g., Encourage me calmly like a chess coach and summarize formulas step by step."></textarea>
+                </label>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- TAB 3: TALK TO BUDDY -->
+        <main class="tab-panel" id="tab-chat">
+          <section class="card chat-card">
+            <div class="card-header">
+              <div>
+                <h2>Talk to Your Study Buddy</h2>
+                <p class="muted" id="chat-ai-badge">Built-in Personality Engine Active (works offline)</p>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                  <span id="mic-perm-badge" class="att-pill">Mic: Checking...</span>
+                  <button id="btn-req-mic" type="button" class="mini-tag success hidden">Enable Mic</button>
+                  <button id="btn-open-privacy" type="button" class="mini-tag hidden">Privacy Settings</button>
+                </div>
+                <p class="muted" style="margin-top:6px;">Hotkey: <code>⌃⌥B</code> anywhere • Try: "Start session", "Pause", "Start a break", "Set timer to 45 minutes"</p>
+              </div>
+              <div class="quick-prompts">
+                <button class="mini-tag" type="button" data-prompt="I'm losing focus, help!">I'm losing focus</button>
+                <button class="mini-tag" type="button" data-prompt="How am I doing today?">How am I doing?</button>
+                <button class="mini-tag" type="button" data-prompt="I'm feeling tired">Feeling tired</button>
+                <button class="mini-tag" type="button" data-prompt="Give me a quick study tip">Study tip</button>
+              </div>
+            </div>
+
+            <div id="chat-log" class="chat-log"></div>
+
+            <form id="chat-form" class="chat-input-bar">
+              <input id="chat-input" type="text" placeholder="Message your Study Buddy..." autocomplete="off" />
+              <button id="btn-mic" type="button" class="btn ghost" title="Voice input (⌃⌥B anywhere)">Mic</button>
+              <button type="submit" class="btn primary">Send</button>
+            </form>
+          </section>
+        </main>
+
+        <!-- TAB 4: CONSOLIDATED SETTINGS -->
+        <main class="tab-panel" id="tab-settings">
+          <div class="settings-filter-bar" id="settings-filter-bar">
+            <button type="button" class="mode-pill active" data-scat="all">All Categories</button>
+            <button type="button" class="mode-pill" data-scat="floating">Floating &amp; Display</button>
+            <button type="button" class="mode-pill" data-scat="general">Appearance &amp; General</button>
+            <button type="button" class="mode-pill" data-scat="voice">Voice &amp; AI</button>
+            <button type="button" class="mode-pill" data-scat="screen">Screen &amp; Productivity</button>
+            <button type="button" class="mode-pill" data-scat="memory">Memory &amp; Privacy</button>
+          </div>
+
+          <div class="settings-grid">
+            <!-- General & Appearance -->
+            <section class="card settings-section" data-cat="general">
+              <h2>Appearance &amp; General</h2>
+              <div class="form-stack">
+                <div class="field-row">
+                  <span>If Unpresent, Off the Timer</span>
+                  <button type="button" class="btn ghost btn-pause-when-away-toggle" aria-pressed="false" style="min-width:110px; padding:5px 12px; font-size:12px;">Off</button>
+                </div>
+                <label class="field-row">
+                  <span>App Theme</span>
+                  <select id="set-theme">
+                    <option value="dark">Dark Slate</option>
+                    <option value="light">Light Clean</option>
+                    <option value="system">Match macOS System</option>
+                  </select>
+                </label>
+                <label class="check-row"><input id="set-shortcuts-enabled" type="checkbox" /> Enable Conflict-Free Shortcuts (⌃⌥H / ⌃⌥K / ⌃⌥B)</label>
+                <label class="check-row"><input id="set-sfx" type="checkbox" /> Enable Sound Effects</label>
+                <label class="check-row"><input id="set-os-notif" type="checkbox" /> Enable macOS Notifications</label>
+                <label class="check-row"><input id="set-quiet-enabled" type="checkbox" /> Enable Quiet Hours (No Audio)</label>
+                <div class="inline-times">
+                  <label>From <input id="set-quiet-start" type="time" /></label>
+                  <label>To <input id="set-quiet-end" type="time" /></label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Floating Character & Smart Placement -->
+            <section class="card settings-section" data-cat="floating">
+              <h2>Floating Character &amp; Multi-Display</h2>
+              <p class="muted" style="margin-bottom:6px;">Empty space passes clicks through automatically; lock full pass-through anytime with <code>⌃⌥K</code>.</p>
+              <div class="form-stack">
+                <label class="check-row"><input id="set-floating-enabled" type="checkbox" /> Show Floating Character (⌃⌥H)</label>
+                <label class="check-row"><input id="set-click-through" type="checkbox" /> Full Click-Through Mode (⌃⌥K to toggle)</label>
+                <label class="check-row"><input id="set-always-on-top" type="checkbox" /> Keep Above Other Windows</label>
+                <label class="check-row"><input id="set-all-spaces" type="checkbox" /> Follow Across Spaces &amp; Full-Screen Apps</label>
+                <label class="check-row"><input id="set-overlay-compact" type="checkbox" /> Compact Character Size Preset</label>
+                <label class="check-row"><input id="set-toolbar-visible" type="checkbox" /> Show Floating Mini Toolbar</label>
+                <label class="check-row"><input id="set-toolbar-collapsed" type="checkbox" /> Collapse Toolbar to Status Pill</label>
+                <label class="field-row">
+                  <span>Toolbar Placement</span>
+                  <select id="set-toolbar-pos">
+                    <option value="bottom">Below Character</option>
+                    <option value="top">Above Character</option>
+                  </select>
+                </label>
+                <label class="field-row">
+                  <span>Smart Screen Corner</span>
+                  <select id="set-overlay-anchor">
+                    <option value="bottom-right">Bottom Right (Recommended)</option>
+                    <option value="bottom-left">Bottom Left</option>
+                    <option value="top-right">Top Right (Clears Browser Bars)</option>
+                    <option value="top-left">Top Left (Clears Browser Bars)</option>
+                  </select>
+                </label>
+                <label class="field-row">
+                  <span>Target Display</span>
+                  <select id="set-overlay-display">
+                    <option value="auto">Auto (Follow Dragged Display)</option>
+                  </select>
+                </label>
+                <label class="slider-row">
+                  <span>Character Scale: <strong id="val-overlay-scale">100%</strong></span>
+                  <input id="set-overlay-scale" type="range" min="0.65" max="1.5" step="0.05" />
+                </label>
+                <label class="slider-row">
+                  <span>Transparency: <strong id="val-overlay-opacity">100%</strong></span>
+                  <input id="set-overlay-opacity" type="range" min="0.2" max="1.0" step="0.05" />
+                </label>
+                <div>
+                  <button id="btn-reset-pos" type="button" class="btn ghost">Snap to Preferred Corner</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Buddy Personality Sync -->
+            <section class="card span-two settings-section" data-cat="general">
+              <div class="card-header">
+                <h2>Buddy Personality</h2>
+                <p class="muted">Also configurable inside Companion Studio.</p>
+              </div>
+              <div id="personality-cards" class="personality-grid"></div>
+            </section>
+
+            <!-- Voice & Speech -->
+            <section class="card settings-section" data-cat="voice">
+              <h2>Voice &amp; Speech</h2>
+              <div class="form-stack">
+                <label class="slider-row">
+                  <span>Voice Volume: <strong id="val-volume">85%</strong></span>
+                  <input id="set-volume" type="range" min="0" max="1" step="0.05" />
+                </label>
+                <label class="slider-row">
+                  <span>Strictness Intensity: <strong id="val-intensity">3</strong>/5</span>
+                  <input id="set-intensity" type="range" min="1" max="5" step="1" />
+                </label>
+                <label class="slider-row">
+                  <span>Encouragement Frequency: <strong id="val-encouragement">3</strong>/5</span>
+                  <input id="set-encouragement" type="range" min="1" max="5" step="1" />
+                </label>
+                <label class="slider-row">
+                  <span>Proactive Check-ins: <strong id="val-checkin">15m</strong></span>
+                  <input id="set-checkin" type="range" min="0" max="45" step="5" />
+                </label>
+                <label class="slider-row">
+                  <span>Speaking Speed: <strong id="val-rate">1.05x</strong></span>
+                  <input id="set-rate" type="range" min="0.75" max="1.45" step="0.05" />
+                </label>
+                <div class="field-row">
+                  <span>English Voice Engine</span>
+                  <select id="set-tts-engine">
+                    <option value="auto">Kokoro Neural TTS (Auto + macOS Say)</option>
+                    <option value="say">macOS System Say Only</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <span>Speech Recognition</span>
+                  <select id="set-stt-model">
+                    <option value="base">Whisper Base (Accurate)</option>
+                    <option value="tiny">Whisper Tiny (Fastest)</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <span>System Voice Override</span>
+                  <div style="display:flex; gap:6px; width:58%;">
+                    <select id="set-voice" style="flex:1; width:auto;"></select>
+                    <button id="btn-test-voice" type="button" class="btn ghost" style="padding:5px 10px; font-size:12px;">Test</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- AI & Local Models -->
+            <section class="card settings-section" data-cat="voice">
+              <h2>AI &amp; Conversation Models</h2>
+              <div class="form-stack">
+                <label class="field-row">
+                  <span>Provider</span>
+                  <select id="set-ai-provider">
+                    <option value="builtin">Local AI Brain (Qwen2.5 Offline)</option>
+                    <option value="ollama">Ollama (Local Server)</option>
+                    <option value="lmstudio">LM Studio (Local Server)</option>
+                    <option value="gemini">Google Gemini</option>
+                    <option value="openai">OpenAI</option>
+                  </select>
+                </label>
+                <label class="field-row">
+                  <span>Local Model</span>
+                  <select id="set-local-model">
+                    <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5 0.5B (Fast • Recommended)</option>
+                    <option value="onnx-community/Qwen2.5-1.5B-Instruct">Qwen2.5 1.5B (Smarter)</option>
+                  </select>
+                </label>
+                <label class="field-row">
+                  <span>Local Server URL</span>
+                  <input id="set-ollama-url" type="text" placeholder="http://127.0.0.1:11434 or :1234" />
+                </label>
+                <label class="field-row">
+                  <span>API Key (Optional)</span>
+                  <input id="set-ai-key" type="password" placeholder="Optional — blank uses built-in local AI" />
+                </label>
+                <label class="field-row">
+                  <span>Remote / Custom Model</span>
+                  <input id="set-ai-model" type="text" placeholder="gemini-2.5-flash or gpt-4o-mini" />
+                </label>
+              </div>
+            </section>
+
+            <!-- Camera & Attention Thresholds -->
+            <section class="card settings-section" data-cat="screen">
+              <h2>Camera &amp; Screen Awareness</h2>
+              <div class="form-stack">
+                <label class="check-row"><input id="set-cam-enabled" type="checkbox" /> Enable Camera Attention Monitoring</label>
+                <div class="field-row">
+                  <span>If Unpresent, Off the Timer</span>
+                  <button id="btn-pause-when-away" type="button" class="btn ghost btn-pause-when-away-toggle" aria-pressed="false" style="min-width:110px; padding:5px 12px; font-size:12px;">Off</button>
+                </div>
+                <label class="check-row"><input id="set-reading-down" type="checkbox" /> Allow Looking Down (Reading/Notes)</label>
+                <label class="check-row"><input id="set-detect-objects" type="checkbox" /> Detect Phone &amp; Distracting Objects</label>
+                <label class="check-row"><input id="set-screen-monitor" type="checkbox" /> Enable Screen &amp; Browser Tab Monitoring</label>
+                <label class="field-row">
+                  <span>Extra Blocked Sites/Apps</span>
+                  <input id="set-blocked-sites" type="text" placeholder="e.g. twitch, chess.com" />
+                </label>
+                <label class="field-row">
+                  <span>Extra Study Keywords</span>
+                  <input id="set-allowed-keywords" type="text" placeholder="e.g. chemistry, leetcode" />
+                </label>
+                <label class="slider-row">
+                  <span>Camera Sensitivity: <strong id="val-cam-sens">3</strong>/5</span>
+                  <input id="set-cam-sens" type="range" min="1" max="5" step="1" />
+                </label>
+                <div class="threshold-grid">
+                  <label>Grace (s) <input id="set-grace" type="number" min="4" max="30" /></label>
+                  <label>L1 Nudge (s) <input id="set-l1" type="number" min="5" max="60" /></label>
+                  <label>L2 Remind (s) <input id="set-l2" type="number" min="15" max="120" /></label>
+                  <label>L3 Shout (s) <input id="set-l3" type="number" min="30" max="180" /></label>
+                  <label>L4 Intervene (s) <input id="set-l4" type="number" min="45" max="300" /></label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Productivity & Privacy -->
+            <section class="card settings-section" data-cat="screen">
+              <h2>Productivity &amp; Privacy Boundaries</h2>
+              <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+                <span id="perm-screen-badge" class="mini-tag">Screen Rec: Checking...</span>
+                <button id="btn-open-screen-privacy" type="button" class="mini-tag">Screen Privacy</button>
+              </div>
+              <div class="form-stack">
+                <label class="check-row"><input id="set-prod-pause" type="checkbox" /> Pause Screen Monitoring</label>
+                <label class="check-row"><input id="set-screenshot-analysis" type="checkbox" /> Optional Screenshot Metadata Check (Default Off)</label>
+                <label class="slider-row">
+                  <span>Intervention Sensitivity: <strong id="val-int-sens">3</strong>/5</span>
+                  <input id="set-int-sens" type="range" min="1" max="5" step="1" />
+                </label>
+                <label class="slider-row">
+                  <span>Reminder Cooldown: <strong id="val-int-cooldown">180s</strong></span>
+                  <input id="set-int-cooldown" type="range" min="30" max="600" step="30" />
+                </label>
+                <label class="field-row">
+                  <span>Excluded Apps (Private)</span>
+                  <input id="set-excluded-apps" type="text" placeholder="1Password, Keychain Access" />
+                </label>
+                <label class="field-row">
+                  <span>Excluded Sites (Private)</span>
+                  <input id="set-excluded-sites" type="text" placeholder="bank, mail.google.com" />
+                </label>
+                <div>
+                  <button id="btn-clear-productivity" type="button" class="btn ghost danger-btn">Clear Productivity History</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Active Distraction Control -->
+            <section class="card span-two settings-section" data-cat="screen">
+              <h2>Active Distraction Control (Optional)</h2>
+              <p class="muted" style="margin-bottom:8px;">All automation defaults OFF. Unsaved work and educational pages remain protected.</p>
+              <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+                <span id="perm-acc-badge" class="mini-tag">Accessibility: Checking...</span>
+                <button id="btn-open-acc-privacy" type="button" class="mini-tag">Accessibility Settings</button>
+              </div>
+              <div class="settings-two-sub">
+                <div class="form-stack">
+                  <label class="check-row"><input id="set-active-control" type="checkbox" /> Enable Active Distraction Control</label>
+                  <label class="field-row">
+                    <span>Intervention Mode</span>
+                    <select id="set-int-mode">
+                      <option value="notify">Notify Only (Gentle Reminder)</option>
+                      <option value="ask">Ask Before Closing</option>
+                      <option value="countdown">Cancellable Countdown</option>
+                      <option value="automatic">Automatic (Requires Opt-in)</option>
+                      <option value="strict">Strict Immediate</option>
+                    </select>
+                  </label>
+                  <label class="check-row"><input id="set-allow-tab-close" type="checkbox" /> Allow Closing Single Distracting Tab</label>
+                  <label class="check-row"><input id="set-allow-win-close" type="checkbox" /> Allow Closing Single-Tab Window</label>
+                </div>
+                <div class="form-stack">
+                  <label class="check-row"><input id="set-allow-mouse" type="checkbox" /> Allow Focus Switch to Study App</label>
+                  <label class="check-row"><input id="set-allow-auto-int" type="checkbox" /> Allow Automatic Tab Closure</label>
+                  <label class="slider-row">
+                    <span>Detection Delay: <strong id="val-int-delay">180s</strong></span>
+                    <input id="set-int-delay" type="range" min="30" max="900" step="30" />
+                  </label>
+                  <label class="slider-row">
+                    <span>Confidence Threshold: <strong id="val-int-conf">75%</strong></span>
+                    <input id="set-int-conf" type="range" min="0.50" max="0.95" step="0.05" />
+                  </label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button id="btn-test-intervention" type="button" class="btn ghost">Test Intervention (Dry Run)</button>
+                    <button id="btn-override-intervention" type="button" class="btn ghost">Pause 15m</button>
+                  </div>
+                </div>
+              </div>
+              <div id="intervention-log-list" class="muted" style="font-size:11px; max-height:90px; overflow-y:auto; margin-top:8px;"></div>
+            </section>
+
+            <!-- Memory -->
+            <section class="card span-two settings-section" data-cat="memory">
+              <div class="card-header">
+                <div>
+                  <h2>Companion Memory &amp; Learned Preferences</h2>
+                  <p class="muted" id="memory-summary-text">Stored locally on your Mac only — private and offline.</p>
+                </div>
+                <button id="btn-clear-memories" type="button" class="btn ghost danger-btn">Clear All Memories</button>
+              </div>
+              <div id="memory-list" class="memory-list"></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "name": "ai-study-buddy",
+  "version": "1.0.0",
+  "description": "Interactive animated AI Study Buddy desktop companion with camera attention awareness, accountability shouting, timers, and customizable personalities.",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "@mediapipe/tasks-vision": "^0.10.18",
+    "kokoro-js": "^1.2.1",
+    "msedge-tts": "^2.1.1"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "productName": "AI Study Buddy",
+  "author": "AI Study Buddy",
+  "build": {
+    "appId": "com.aistudybuddy.app",
+    "productName": "AI Study Buddy",
+    "asar": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "shared/**",
+      "native/**",
+      "assets/**",
+      "package.json",
+      "node_modules/**",
+      "!node_modules/electron-builder/**"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Study Buddy uses the camera to notice when you are away or distracted.",
+        "NSMicrophoneUsageDescription": "Study Buddy listens when you talk to it.",
+        "NSSpeechRecognitionUsageDescription": "Study Buddy turns your voice into text."
+      },
+      "artifactName": "AI-Study-Buddy-${version}-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "artifactName": "AI-Study-Buddy-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "release"
+      }
+    ],
+    "afterPack": "build/adhoc-sign.js"
+  }
+}
