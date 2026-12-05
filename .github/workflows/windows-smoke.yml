@@ -1,0 +1,21 @@
+name: Windows installer smoke test
+
+on: workflow_dispatch
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - name: Download, install silently, launch
+        shell: pwsh
+        run: |
+          $url = "https://github.com/${{ github.repository }}/releases/latest/download/AI-Study-Buddy-Setup-1.0.0.exe"
+          Invoke-WebRequest $url -OutFile setup.exe
+          Start-Process .\setup.exe -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\ai-study-buddy\AI Study Buddy.exe"
+          if (!(Test-Path $exe)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter *.exe | Select -First 10; throw "not installed" }
+          Start-Process $exe
+          Start-Sleep 20
+          $p = Get-Process "AI Study Buddy" -ErrorAction SilentlyContinue
+          if (!$p) { throw "app did not stay running" }
+          "RUNNING: $($p.Count) processes"
