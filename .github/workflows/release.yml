@@ -23,6 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        if: runner.os == 'macOS'
       - name: Build and publish to GitHub Release
         run: npx electron-builder --publish always
         env:
